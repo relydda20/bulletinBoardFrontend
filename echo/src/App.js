@@ -36,13 +36,14 @@ function App() {
                 className="w-1/2 bg-gray-700 text-white px-4 py-2 rounded-full focus:outline-none focus:ring focus:ring-blue-500"
               />
             </div>
+            
 
             {/* Right space / placeholder (optional) */}
             <div className="w-24"></div>
           </header>
 
           {/* MAIN CONTENT */}
-          <main className="flex">
+          <main className>
             {/* Sidebar */}
               <Dashboard currentUser={user} onSignOut={handleSignOut} />
             {/* Center content */}

@@ -17,7 +17,8 @@ function saveUsers(users) {
 
 export default function AuthForm({ onAuthSuccess }) {
   const [mode, setMode] = useState('signin'); // 'signin' | 'signup'
-  const [email, setEmail] = useState('');
+  const [emailOrUsername, setEmailOrUsername] = useState(''); // used for sign-in
+  const [email, setEmail] = useState(''); // used for sign-up
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -35,6 +36,7 @@ export default function AuthForm({ onAuthSuccess }) {
     setUsername('');
     setPassword('');
     setConfirm('');
+    setEmailOrUsername(''); // reset sign-in field too
   };
 
   const validateEmail = (e) => /\S+@\S+\.\S+/.test(e);
@@ -85,18 +87,44 @@ export default function AuthForm({ onAuthSuccess }) {
   function handleSignin(e) {
     e.preventDefault();
     setMessage(null);
-    if (!email || !password) {
-      setMessage({ type: 'error', text: 'Please fill email and password.' });
+    if (!emailOrUsername || !password) {
+      setMessage({ type: 'error', text: 'Please fill in both fields.' });
       return;
     }
-    const normalized = email.toLowerCase();
-    const account = users[normalized];
-    if (!account || account.password !== password) {
-      setMessage({ type: 'error', text: 'Invalid email or password.' });
-      return;
+
+    let account = null;
+    const input = emailOrUsername.trim();
+
+    // Case 1: Input looks like an email
+    if (validateEmail(input)) {
+      const normalizedEmail = input.toLowerCase();
+      account = users[normalizedEmail];
+      if (account) {
+        // Found by email
+        if (account.password === password) {
+          setMessage({ type: 'success', text: 'Signed in successfully.' });
+          if (typeof onAuthSuccess === 'function') onAuthSuccess(normalizedEmail);
+          return;
+        }
+      }
     }
-    setMessage({ type: 'success', text: 'Signed in successfully.' });
-    if (typeof onAuthSuccess === 'function') onAuthSuccess(normalized);
+
+    // Case 2: Try to find by username (case-insensitive)
+    const matchedUser = Object.entries(users).find(([email, user]) => 
+      user.username && user.username.toLowerCase() === input.toLowerCase()
+    );
+
+    if (matchedUser) {
+      const [emailKey, userObj] = matchedUser;
+      if (userObj.password === password) {
+        setMessage({ type: 'success', text: 'Signed in successfully.' });
+        if (typeof onAuthSuccess === 'function') onAuthSuccess(emailKey);
+        return;
+      }
+    }
+
+    // If we get here, no match or wrong password
+    setMessage({ type: 'error', text: 'Invalid email/username or password.' });
   }
 
   return (
@@ -121,30 +149,43 @@ export default function AuthForm({ onAuthSuccess }) {
       </div>
 
       <form className="space-y-3" onSubmit={mode === 'signin' ? handleSignin : handleSignup}>
-        <div>
-          <label className="block text-sm mb-1">Email</label>
-          <input
-            className="w-full px-3 py-2 rounded bg-slate-700 border border-slate-600"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            autoComplete="email"
-          />
-        </div>
-
-        {mode === 'signup' && (
+        {mode === 'signin' ? (
           <div>
-            <label className="block text-sm mb-1">Username</label>
+            <label className="block text-sm mb-1">Email or Username</label>
             <input
               className="w-full px-3 py-2 rounded bg-slate-700 border border-slate-600"
               type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
+              value={emailOrUsername}
+              onChange={(e) => setEmailOrUsername(e.target.value)}
               required
               autoComplete="username"
             />
           </div>
+        ) : (
+          <>
+            <div>
+              <label className="block text-sm mb-1">Email</label>
+              <input
+                className="w-full px-3 py-2 rounded bg-slate-700 border border-slate-600"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                autoComplete="email"
+              />
+            </div>
+            <div>
+              <label className="block text-sm mb-1">Username</label>
+              <input
+                className="w-full px-3 py-2 rounded bg-slate-700 border border-slate-600"
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                required
+                autoComplete="username"
+              />
+            </div>
+          </>
         )}
 
         <div>
@@ -174,12 +215,16 @@ export default function AuthForm({ onAuthSuccess }) {
         )}
 
         <div>
-          <button type="submit" className="w-full py-2 rounded bg-sky-500 text-slate-900 font-semibold">{mode === 'signin' ? 'Sign In' : 'Create account'}</button>
+          <button type="submit" className="w-full py-2 rounded bg-sky-500 text-slate-900 font-semibold">
+            {mode === 'signin' ? 'Sign In' : 'Create account'}
+          </button>
         </div>
       </form>
 
       {message && (
-        <div className={`mt-3 p-2 rounded ${message.type === 'error' ? 'bg-red-600 text-white' : 'bg-emerald-600 text-white'}`}>{message.text}</div>
+        <div className={`mt-3 p-2 rounded ${message.type === 'error' ? 'bg-red-600 text-white' : 'bg-emerald-600 text-white'}`}>
+          {message.text}
+        </div>
       )}
 
       <div className="mt-3 text-sm text-slate-300">

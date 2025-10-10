@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+    
 
 const STORAGE_KEY = 'echo-demo-users';
 
@@ -137,7 +138,7 @@ export default function AuthForm({ onAuthSuccess }) {
           onClick={() => switchMode('signin')}
           aria-pressed={mode === 'signin'}
         >
-          Sign In
+          Log In
         </button>
         <button
           className={`flex-1 py-2 rounded ${mode === 'signup' ? 'bg-sky-400 text-slate-900 font-semibold' : 'bg-transparent border border-slate-600 text-white'}`}
@@ -226,6 +227,25 @@ export default function AuthForm({ onAuthSuccess }) {
           {message.text}
         </div>
       )}
+      
+      <div className="mt-4">
+        <button
+          type="button"
+          onClick={() => {
+            // backendnya disini
+            console.log("Google Sign-In clicked");
+            setMessage({ type: 'info', text: 'Google Sign-In clicked (belum terhubung ke backend)' });
+          }}
+          className="w-full py-2 rounded bg-white text-slate-900 font-semibold flex items-center justify-center gap-2 hover:bg-gray-100 transition"
+        >
+          <img
+            src="https://developers.google.com/identity/images/g-logo.png"
+            alt="Google"
+            className="w-5 h-5"
+          />
+          Sign in with Google
+        </button>
+      </div>
 
       <div className="mt-3 text-sm text-slate-300">
         <strong>Demo:</strong> Accounts are stored locally in your browser for this demo.

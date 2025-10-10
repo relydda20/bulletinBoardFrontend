@@ -229,12 +229,12 @@ export default function Dashboard({ currentUser, onSignOut }) {
             >
               Profile
             </button>
-            <button
+            {/* <button
               className="text-left px-3 py-2 rounded-lg bg-gray-700/40 hover:bg-gray-700 transition"
               onClick={onSignOut}
             >
               Sign Out
-            </button>
+            </button> */}
           </nav>
         </div>
       </aside>

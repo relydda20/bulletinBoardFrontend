@@ -36,6 +36,12 @@ function App() {
                 className="w-1/2 bg-gray-700 text-white px-4 py-2 rounded-full focus:outline-none focus:ring focus:ring-blue-500"
               />
             </div>
+            <button
+            onClick={handleSignOut}
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gray-700/40 hover:bg-gray-700 transition text-sm"
+            >
+              Sign Out
+            </button>
             
 
             {/* Right space / placeholder (optional) */}

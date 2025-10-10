@@ -5,9 +5,11 @@ import Dashboard from "./Dashboard";
 
 function App() {
   const [user, setUser] = useState(null);
+  const [showAuth, setShowAuth] = useState(false);
 
   function handleAuthSuccess(email) {
     setUser(email);
+    setShowAuth(false); // tutup login modal
   }
 
   function handleSignOut() {
@@ -16,46 +18,57 @@ function App() {
 
   return (
     <div className="min-h-screen bg-gray-900 text-white">
-      {!user ? (
-        // Jika belum login, tampilkan form login/register di tengah layar
-        <div className="flex items-center justify-center min-h-screen">
-          <AuthForm onAuthSuccess={handleAuthSuccess} />
-        </div>
-      ) : (
-        <>
-          {/* HEADER */}
-          <header className="flex items-center justify-between px-8 py-4 bg-gray-800 border-b border-gray-700">
-            {/* Logo */}
-            <h1 className="text-2xl font-bold text-white">echo</h1>
+      {/* Header global */}
+      <header className="flex items-center justify-between px-8 py-4 bg-gray-800 border-b border-gray-700">
+        <h1 className="text-2xl font-bold text-white">echo</h1>
 
-            {/* Search Bar */}
-            <div className="flex-1 flex justify-center">
-              <input
-                type="text"
-                placeholder="Search posts, authors..."
-                className="w-1/2 bg-gray-700 text-white px-4 py-2 rounded-full focus:outline-none focus:ring focus:ring-blue-500"
-              />
-            </div>
-            <button
+        <div className="flex-1 flex justify-center">
+          <input
+            type="text"
+            placeholder="Search posts, authors..."
+            className="w-1/2 bg-gray-700 text-white px-4 py-2 rounded-full focus:outline-none focus:ring focus:ring-blue-500"
+          />
+        </div>
+
+        {user ? (
+          <button
             onClick={handleSignOut}
             className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gray-700/40 hover:bg-gray-700 transition text-sm"
+          >
+            Sign Out
+          </button>
+        ) : (
+          <button
+            onClick={() => setShowAuth(true)}
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-sky-500 text-slate-900 font-semibold hover:bg-sky-400 transition text-sm"
+          >
+            Sign In
+          </button>
+        )}
+      </header>
+
+      {/* Main content */}
+      <main>
+        <Dashboard
+          currentUser={user}
+          onSignOut={handleSignOut}
+          onRequireAuth={() => setShowAuth(true)}
+        />
+      </main>
+
+      {/* Auth Modal */}
+      {showAuth && (
+        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
+          <div className="relative">
+            <button
+              onClick={() => setShowAuth(false)}
+              className="absolute top-2 right-2 text-gray-400 hover:text-white"
             >
-              Sign Out
+              ✕
             </button>
-            
-
-            {/* Right space / placeholder (optional) */}
-            <div className="w-24"></div>
-          </header>
-
-          {/* MAIN CONTENT */}
-          <main className>
-            {/* Sidebar */}
-              <Dashboard currentUser={user} onSignOut={handleSignOut} />
-            {/* Center content */}
-            
-          </main>
-        </>
+            <AuthForm onAuthSuccess={handleAuthSuccess} />
+          </div>
+        </div>
       )}
     </div>
   );

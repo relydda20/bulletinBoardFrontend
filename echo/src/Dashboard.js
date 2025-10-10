@@ -45,7 +45,7 @@ function saveComments(comments) {
   localStorage.setItem(COMMENTS_KEY, JSON.stringify(comments));
 }
 
-export default function Dashboard({ currentUser, onSignOut }) {
+export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
   const [posts, setPosts] = useState([]);
   const [showNewPost, setShowNewPost] = useState(false);
   const [filter, setFilter] = useState("all"); // all | profile-posts | profile-comments
@@ -92,8 +92,12 @@ export default function Dashboard({ currentUser, onSignOut }) {
   const usersMap = loadUsers();
 
   function handleNewPostClick() {
-    setShowNewPost(true);
-    setFilter("all");
+  if (!currentUser) {
+    onRequireAuth(); // Minta login dulu
+    return;
+  }
+  setShowNewPost(true);
+  setFilter("all");
   }
 
   function handleCancelNewPost() {
@@ -133,11 +137,16 @@ export default function Dashboard({ currentUser, onSignOut }) {
   }
 
   function handleDeletePost(id) {
-    if (!window.confirm("Are you sure you want to delete this post?")) return;
-    const next = (posts || []).filter((p) => p.id !== id);
-    setPosts(next);
-    savePosts(next);
+  if (!currentUser) {
+    onRequireAuth(); // Minta login dulu
+    return;
   }
+  if (!window.confirm("Are you sure you want to delete this post?")) return;
+  const next = (posts || []).filter((p) => p.id !== id);
+  setPosts(next);
+  savePosts(next);
+}
+
 
   function handleSaveProfile(e) {
     e.preventDefault();
@@ -159,27 +168,32 @@ export default function Dashboard({ currentUser, onSignOut }) {
   }
 
   function handleAddComment(e) {
-    e.preventDefault();
-    if (!newComment.trim() || !selectedPost) return;
-
-    const comments = loadComments();
-    const postComments = comments[selectedPost.id] || [];
-    const updatedComments = {
-      ...comments,
-      [selectedPost.id]: [
-        ...postComments,
-        {
-          id: Date.now(),
-          author: currentUser,
-          text: newComment.trim(),
-          timestamp: new Date().toISOString(),
-        },
-      ],
-    };
-
-    saveComments(updatedComments);
-    setNewComment("");
+  e.preventDefault();
+  if (!currentUser) {
+    onRequireAuth(); // Minta login dulu
+    return;
   }
+  if (!newComment.trim() || !selectedPost) return;
+
+  const comments = loadComments();
+  const postComments = comments[selectedPost.id] || [];
+  const updatedComments = {
+    ...comments,
+    [selectedPost.id]: [
+      ...postComments,
+      {
+        id: Date.now(),
+        author: currentUser,
+        text: newComment.trim(),
+        timestamp: new Date().toISOString(),
+      },
+    ],
+  };
+
+  saveComments(updatedComments);
+  setNewComment("");
+  }
+
 
   const isOwnProfile = profileUser === currentUser;
   const displayed =
@@ -224,17 +238,19 @@ export default function Dashboard({ currentUser, onSignOut }) {
               New Post
             </button>
             <button
-              className="text-left px-3 py-2 rounded-lg bg-gray-700/40 hover:bg-gray-700 transition"
-              onClick={() => handleViewProfile(currentUser)}
+              onClick={() => {
+                if (!currentUser) {
+                  onRequireAuth(); // minta login dulu
+                  return;
+                }
+                // nanti di sini bisa diarahkan ke halaman profile user
+                alert(`Welcome to your profile, ${currentUser}!`);
+              }}
+              className="px-4 py-2 bg-gray-700 rounded hover:bg-gray-600 transition"
             >
               Profile
             </button>
-            {/* <button
-              className="text-left px-3 py-2 rounded-lg bg-gray-700/40 hover:bg-gray-700 transition"
-              onClick={onSignOut}
-            >
-              Sign Out
-            </button> */}
+
           </nav>
         </div>
       </aside>

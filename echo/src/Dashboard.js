@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { User, MessageCircle, X } from "lucide-react";
+import { User, MessageCircle } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const POSTS_KEY = "echo-demo-posts";
 const USERS_KEY = "echo-demo-users";
@@ -23,7 +24,7 @@ function loadUsers() {
   try {
     const raw = localStorage.getItem(USERS_KEY);
     return raw ? JSON.parse(raw) : {};
-  } catch (e) {
+  } catch {
     return {};
   }
 }
@@ -32,31 +33,16 @@ function saveUsers(users) {
   localStorage.setItem(USERS_KEY, JSON.stringify(users));
 }
 
-function loadComments() {
-  try {
-    const raw = localStorage.getItem(COMMENTS_KEY);
-    return raw ? JSON.parse(raw) : {};
-  } catch (e) {
-    return {};
-  }
-}
-
-function saveComments(comments) {
-  localStorage.setItem(COMMENTS_KEY, JSON.stringify(comments));
-}
-
 export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
   const [posts, setPosts] = useState([]);
   const [showNewPost, setShowNewPost] = useState(false);
-  const [filter, setFilter] = useState("all"); // all | profile-posts | profile-comments
+  const [filter, setFilter] = useState("all");
   const [newTitle, setNewTitle] = useState("");
   const [newBody, setNewBody] = useState("");
   const [profileUser, setProfileUser] = useState(null);
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [editUsername, setEditUsername] = useState("");
   const [editBio, setEditBio] = useState("");
-  const [selectedPost, setSelectedPost] = useState(null);
-  const [newComment, setNewComment] = useState("");
 
   useEffect(() => {
     let data = loadPosts();
@@ -92,12 +78,12 @@ export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
   const usersMap = loadUsers();
 
   function handleNewPostClick() {
-  if (!currentUser) {
-    onRequireAuth(); // Minta login dulu
-    return;
-  }
-  setShowNewPost(true);
-  setFilter("all");
+    if (!currentUser) {
+      onRequireAuth();
+      return;
+    }
+    setShowNewPost(true);
+    setFilter("all");
   }
 
   function handleCancelNewPost() {
@@ -108,7 +94,8 @@ export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
 
   function handleSubmitNewPost(e) {
     e.preventDefault();
-    const nextId = posts && posts.length ? Math.max(...posts.map((x) => x.id)) + 1 : 1;
+    const nextId =
+      posts && posts.length ? Math.max(...posts.map((x) => x.id)) + 1 : 1;
     const users = loadUsers();
     const username =
       users[currentUser] && users[currentUser].username
@@ -137,16 +124,15 @@ export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
   }
 
   function handleDeletePost(id) {
-  if (!currentUser) {
-    onRequireAuth(); // Minta login dulu
-    return;
+    if (!currentUser) {
+      onRequireAuth();
+      return;
+    }
+    if (!window.confirm("Are you sure you want to delete this post?")) return;
+    const next = (posts || []).filter((p) => p.id !== id);
+    setPosts(next);
+    savePosts(next);
   }
-  if (!window.confirm("Are you sure you want to delete this post?")) return;
-  const next = (posts || []).filter((p) => p.id !== id);
-  setPosts(next);
-  savePosts(next);
-}
-
 
   function handleSaveProfile(e) {
     e.preventDefault();
@@ -157,43 +143,6 @@ export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
     saveUsers(updated);
     setIsEditingProfile(false);
   }
-
-  function handlePostClick(post) {
-    setSelectedPost(post);
-  }
-
-  function handleClosePostDetails() {
-    setSelectedPost(null);
-    setNewComment("");
-  }
-
-  function handleAddComment(e) {
-  e.preventDefault();
-  if (!currentUser) {
-    onRequireAuth(); // Minta login dulu
-    return;
-  }
-  if (!newComment.trim() || !selectedPost) return;
-
-  const comments = loadComments();
-  const postComments = comments[selectedPost.id] || [];
-  const updatedComments = {
-    ...comments,
-    [selectedPost.id]: [
-      ...postComments,
-      {
-        id: Date.now(),
-        author: currentUser,
-        text: newComment.trim(),
-        timestamp: new Date().toISOString(),
-      },
-    ],
-  };
-
-  saveComments(updatedComments);
-  setNewComment("");
-  }
-
 
   const isOwnProfile = profileUser === currentUser;
   const displayed =
@@ -212,7 +161,7 @@ export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
             Signed in as
             <br />
             <strong className="block mt-1 text-white truncate">
-              {currentUser}
+              {currentUser || "Guest"}
             </strong>
           </div>
 
@@ -240,17 +189,15 @@ export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
             <button
               onClick={() => {
                 if (!currentUser) {
-                  onRequireAuth(); // minta login dulu
+                  onRequireAuth();
                   return;
                 }
-                // nanti di sini bisa diarahkan ke halaman profile user
-                alert(`Welcome to your profile, ${currentUser}!`);
+                handleViewProfile(currentUser);
               }}
               className="px-4 py-2 bg-gray-700 rounded hover:bg-gray-600 transition"
             >
               Profile
             </button>
-
           </nav>
         </div>
       </aside>
@@ -322,42 +269,6 @@ export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
                   )}
                 </div>
               </div>
-
-              {/* Tabs */}
-              <div className="flex gap-6 mt-6 border-t border-slate-700 pt-4">
-                <button
-                  onClick={() => setFilter("profile-posts")}
-                  className={`pb-1 ${
-                    filter === "profile-posts"
-                      ? "border-b-2 border-sky-500 text-sky-400"
-                      : "text-slate-400 hover:text-slate-300"
-                  }`}
-                >
-                  Posts
-                </button>
-                <button
-                  onClick={() => setFilter("profile-comments")}
-                  className={`pb-1 ${
-                    filter === "profile-comments"
-                      ? "border-b-2 border-sky-500 text-sky-400"
-                      : "text-slate-400 hover:text-slate-300"
-                  }`}
-                >
-                  Comments
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Create Post Button (inside profile) */}
-          {isOwnProfile && filter === "profile-posts" && (
-            <div className="mb-6">
-              <button
-                onClick={handleNewPostClick}
-                className="px-4 py-2 bg-sky-500 text-slate-900 rounded font-medium hover:bg-sky-400 transition"
-              >
-                + Create Post
-              </button>
             </div>
           )}
 
@@ -393,7 +304,7 @@ export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
                   <button
                     type="button"
                     onClick={handleCancelNewPost}
-                    className="px-4 py-2 rounded bg-transparent border border-slate-600"
+                    className="px-4 py-2 rounded border border-slate-600"
                   >
                     Cancel
                   </button>
@@ -412,33 +323,31 @@ export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
                   return (
                     <article
                       key={p.id}
-                      className="bg-gray-800 p-5 rounded-xl shadow-md hover:shadow-lg transition-all border border-gray-700 w-full max-w-4xl mx-auto cursor-pointer group"
+                      className="bg-gray-800 p-5 rounded-xl shadow-md hover:shadow-lg transition-all border border-gray-700 w-full max-w-4xl mx-auto"
                     >
-                      <div onClick={() => handlePostClick(p)} className="mb-4">
+                      <Link to={`/post/${p.id}`} className="block group">
                         <div className="flex items-start justify-between">
                           <h3 className="text-2xl font-semibold mb-2 group-hover:text-sky-400">
                             {p.title}
                           </h3>
-                          {p.author === currentUser &&
-                            (filter === "all" ||
-                              filter.startsWith("profile")) && (
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleDeletePost(p.id);
-                                }}
-                                className="ml-4 text-xs text-red-400 hover:text-red-300"
-                              >
-                                Delete
-                              </button>
-                            )}
+                          {p.author === currentUser && (
+                            <button
+                              onClick={(e) => {
+                                e.preventDefault();
+                                handleDeletePost(p.id);
+                              }}
+                              className="ml-4 text-xs text-red-400 hover:text-red-300"
+                            >
+                              Delete
+                            </button>
+                          )}
                         </div>
                         <div className="text-sm text-slate-400 mb-3">
                           by{" "}
                           <span
                             className="hover:underline cursor-pointer"
                             onClick={(e) => {
-                              e.stopPropagation();
+                              e.preventDefault();
                               handleViewProfile(p.author);
                             }}
                           >
@@ -446,109 +355,32 @@ export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
                           </span>
                         </div>
                         <p className="text-slate-200 leading-relaxed break-words">
-                          {p.body}
+                          {p.body.slice(0, 200)}
+                          {p.body.length > 200 && "..."}
                         </p>
-                      </div>
-                      <div className="flex items-center justify-end pt-2 border-t border-gray-700">
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handlePostClick(p);
-                          }}
+                      </Link>
+                      <div className="flex items-center justify-end pt-2 border-t border-gray-700 mt-3">
+                        <Link
+                          to={`/post/${p.id}`}
                           className="flex items-center gap-2 text-sky-400 hover:text-sky-300 text-sm"
                         >
                           <MessageCircle size={16} />
                           Add Comment
-                        </button>
+                        </Link>
                       </div>
                     </article>
                   );
                 })
-              ) : filter.startsWith("profile") ? (
+              ) : (
                 <div className="text-center py-12">
                   <p className="text-xl text-slate-400">
                     No posts yet from this user
                   </p>
-                  {isOwnProfile && (
-                    <button
-                      onClick={handleNewPostClick}
-                      className="mt-4 px-4 py-2 bg-sky-500 text-slate-900 rounded font-medium hover:bg-sky-400 transition"
-                    >
-                      Create your first post
-                    </button>
-                  )}
                 </div>
-              ) : null}
+              )}
             </div>
           )}
         </div>
-
-        {/* Post Details Modal */}
-        {selectedPost && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center">
-            <div className="bg-gray-800 p-6 rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-              <div className="flex justify-between items-start mb-4">
-                <h2 className="text-2xl font-bold">{selectedPost.title}</h2>
-                <button
-                  onClick={handleClosePostDetails}
-                  className="text-gray-400 hover:text-white"
-                >
-                  <X size={24} />
-                </button>
-              </div>
-              
-              <div className="text-sm text-slate-400 mb-4">
-                by{" "}
-                <span
-                  className="hover:underline cursor-pointer"
-                  onClick={() => {
-                    handleViewProfile(selectedPost.author);
-                    handleClosePostDetails();
-                  }}
-                >
-                  {usersMap[selectedPost.author]?.username || selectedPost.username || selectedPost.author}
-                </span>
-              </div>
-
-              <p className="text-slate-200 leading-relaxed mb-8">
-                {selectedPost.body}
-              </p>
-
-              <div className="border-t border-gray-700 pt-6">
-                <h3 className="text-lg font-semibold mb-4">Comments</h3>
-                
-                <form onSubmit={handleAddComment} className="mb-6">
-                  <textarea
-                    value={newComment}
-                    onChange={(e) => setNewComment(e.target.value)}
-                    placeholder="Add a comment..."
-                    className="w-full px-3 py-2 rounded bg-slate-700 border border-slate-600 mb-2"
-                    rows={3}
-                  />
-                  <button
-                    type="submit"
-                    disabled={!newComment.trim()}
-                    className="px-4 py-2 bg-sky-500 text-slate-900 rounded font-medium hover:bg-sky-400 transition disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    Post Comment
-                  </button>
-                </form>
-
-                <div className="space-y-4">
-                  {(loadComments()[selectedPost.id] || []).map((comment) => (
-                    <div key={comment.id} className="bg-gray-700/50 p-4 rounded">
-                      <div className="text-sm text-slate-400 mb-2">
-                        {usersMap[comment.author]?.username || comment.author} •{" "}
-                        {new Date(comment.timestamp).toLocaleDateString()}
-                      </div>
-                      <p className="text-slate-200">{comment.text}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
       </main>
     </div>
   );

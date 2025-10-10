@@ -129,7 +129,7 @@ export default function AuthForm({ onAuthSuccess }) {
   }
 
   return (
-    <div className="max-w-md w-full bg-gray-800/60 p-6 rounded-lg shadow-lg">
+    <div className="max-w-md w-full bg-gray-800 p-6 rounded-lg shadow-lg">
       <h1 className="text-2xl font-bold mb-4">{mode === 'signin' ? 'Sign In' : 'Create account'}</h1>
 
       <div className="flex gap-2 mb-4">

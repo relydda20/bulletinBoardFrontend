@@ -3,7 +3,7 @@ import { useState } from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import AuthForm from "./AuthForm";
 import Dashboard from "./Dashboard";
-import PostPage from "./PostPage"; // ⬅️ kita buat di langkah berikut
+import PostPage from "./PostPage";
 
 function App() {
   const [user, setUser] = useState(null);
@@ -20,29 +20,29 @@ function App() {
 
   return (
     <Router>
-      <div className="min-h-screen bg-gray-900 text-white">
-        <header className="flex items-center justify-between px-8 py-4 bg-gray-800 border-b border-gray-700">
-          <h1 className="text-2xl font-bold text-white">echo</h1>
+      <div className="min-h-screen bg-[#fefae0] text-gray-800">
+        <header className="flex items-center justify-between px-8 py-4 bg-[#e9edc9] border-b border-[#d4a373]">
+          <h1 className="text-2xl font-bold text-gray-800">echo</h1>
 
           <div className="flex-1 flex justify-center">
             <input
               type="text"
               placeholder="Search posts, authors..."
-              className="w-1/2 bg-gray-700 text-white px-4 py-2 rounded-full focus:outline-none focus:ring focus:ring-blue-500"
+              className="w-1/2 bg-[#fefae0] text-gray-800 px-4 py-2 rounded-full border border-[#d4a373] focus:outline-none focus:ring focus:ring-[#d4a373] focus:border-[#d4a373] placeholder-gray-500"
             />
           </div>
 
           {user ? (
             <button
               onClick={handleSignOut}
-              className="px-4 py-2 rounded-lg bg-gray-700/40 hover:bg-gray-700 transition text-sm"
+              className="px-4 py-2 rounded-lg bg-[#ccd5ae] hover:bg-[#d4a373] hover:text-white transition-colors text-sm"
             >
               Sign Out
             </button>
           ) : (
             <button
               onClick={() => setShowAuth(true)}
-              className="px-4 py-2 rounded-lg bg-sky-500 text-slate-900 font-semibold hover:bg-sky-400 transition text-sm"
+              className="px-4 py-2 rounded-lg bg-[#ccd5ae] text-gray-800 font-semibold hover:bg-[#d4a373] hover:text-white transition-colors text-sm"
             >
               Sign In
             </button>

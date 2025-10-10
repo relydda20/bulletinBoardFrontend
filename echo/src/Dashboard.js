@@ -153,14 +153,14 @@ export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
       : [];
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white flex">
+    <div className="min-h-screen bg-[#fefae0] text-gray-800 flex">
       {/* Sidebar */}
-      <aside className="w-72 bg-gray-800/60 border-r border-gray-700 flex flex-col justify-between py-6 px-6 sticky top-0 h-screen shadow-lg">
+      <aside className="w-72 bg-[#e9edc9] border-r border-[#d4a373] flex flex-col justify-between py-6 px-6 sticky top-0 h-screen shadow-lg">
         <div>
-          <div className="text-sm text-slate-300 mb-4">
+          <div className="text-sm text-gray-600 mb-4">
             Signed in as
             <br />
-            <strong className="block mt-1 text-white truncate">
+            <strong className="block mt-1 text-gray-800 truncate">
               {currentUser || "Guest"}
             </strong>
           </div>
@@ -174,15 +174,15 @@ export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
               }}
               className={`text-left px-3 py-2 rounded-lg ${
                 filter === "all"
-                  ? "bg-gray-700"
-                  : "bg-gray-700/40 hover:bg-gray-700 transition"
+                  ? "bg-[#d4a373] text-white"
+                  : "bg-[#ccd5ae] hover:bg-[#d4a373] hover:text-white transition"
               }`}
             >
               Home
             </button>
             <button
               onClick={handleNewPostClick}
-              className="text-left px-3 py-2 rounded-lg bg-gray-700/40 hover:bg-gray-700 transition"
+              className="text-left px-3 py-2 rounded-lg bg-[#ccd5ae] hover:bg-[#d4a373] hover:text-white transition"
             >
               New Post
             </button>
@@ -194,7 +194,7 @@ export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
                 }
                 handleViewProfile(currentUser);
               }}
-              className="px-4 py-2 bg-gray-700 rounded hover:bg-gray-600 transition"
+              className="px-4 py-2 bg-[#ccd5ae] rounded hover:bg-[#d4a373] hover:text-white transition"
             >
               Profile
             </button>
@@ -207,10 +207,10 @@ export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
         <div className="max-w-5xl mx-auto">
           {/* Profile Section */}
           {filter.startsWith("profile") && profileUser && (
-            <div className="mb-8 bg-slate-800 p-5 rounded-xl border border-gray-700">
+            <div className="mb-8 bg-[#faedcd] p-5 rounded-xl border border-[#d4a373]">
               <div className="flex items-center gap-4">
-                <div className="p-3 bg-slate-700 rounded-full">
-                  <User size={40} />
+                <div className="p-3 bg-[#e9edc9] rounded-full">
+                  <User size={40} className="text-gray-700" />
                 </div>
                 <div>
                   {isEditingProfile ? (
@@ -218,26 +218,26 @@ export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
                       <input
                         value={editUsername}
                         onChange={(e) => setEditUsername(e.target.value)}
-                        className="bg-slate-700 px-3 py-1 rounded w-full"
+                        className="bg-[#fefae0] px-3 py-1 rounded w-full border border-[#d4a373]"
                         placeholder="Username"
                       />
                       <textarea
                         value={editBio}
                         onChange={(e) => setEditBio(e.target.value)}
-                        className="bg-slate-700 px-3 py-1 rounded w-full"
+                        className="bg-[#fefae0] px-3 py-1 rounded w-full border border-[#d4a373]"
                         placeholder="Bio"
                       />
                       <div className="flex gap-2 mt-2">
                         <button
                           type="submit"
-                          className="px-3 py-1 bg-sky-500 rounded text-black"
+                          className="px-3 py-1 bg-[#ccd5ae] rounded text-gray-800 hover:bg-[#d4a373] transition"
                         >
                           Save
                         </button>
                         <button
                           type="button"
                           onClick={() => setIsEditingProfile(false)}
-                          className="px-3 py-1 border border-slate-500 rounded"
+                          className="px-3 py-1 border border-[#d4a373] rounded hover:bg-[#d4a373] hover:text-white transition"
                         >
                           Cancel
                         </button>
@@ -245,10 +245,10 @@ export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
                     </form>
                   ) : (
                     <>
-                      <h2 className="text-2xl font-bold">
+                      <h2 className="text-2xl font-bold text-gray-800">
                         {usersMap[profileUser]?.username || profileUser}
                       </h2>
-                      <p className="text-slate-400">
+                      <p className="text-gray-600">
                         {usersMap[profileUser]?.bio || "No bio yet."}
                       </p>
                       {isOwnProfile && (
@@ -260,7 +260,7 @@ export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
                             setEditBio(usersMap[profileUser]?.bio || "");
                             setIsEditingProfile(true);
                           }}
-                          className="mt-2 text-sm text-sky-400 hover:text-sky-300"
+                          className="mt-2 text-sm text-[#d4a373] hover:text-[#b08a5d] transition-colors"
                         >
                           Edit Profile
                         </button>
@@ -274,7 +274,7 @@ export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
 
           {/* New Post Form */}
           {showNewPost && (
-            <div className="mb-6 bg-slate-800 p-4 rounded-lg">
+            <div className="mb-6 bg-[#faedcd] p-4 rounded-lg border border-[#d4a373]">
               <h3 className="text-xl font-semibold mb-2">Create new post</h3>
               <form onSubmit={handleSubmitNewPost} className="space-y-3">
                 <div>
@@ -282,7 +282,7 @@ export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
                   <input
                     value={newTitle}
                     onChange={(e) => setNewTitle(e.target.value)}
-                    className="w-full px-3 py-2 rounded bg-slate-700 border border-slate-600"
+                    className="w-full px-3 py-2 rounded bg-[#fefae0] border border-[#d4a373]"
                   />
                 </div>
                 <div>
@@ -291,20 +291,20 @@ export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
                     value={newBody}
                     onChange={(e) => setNewBody(e.target.value)}
                     rows={4}
-                    className="w-full px-3 py-2 rounded bg-slate-700 border border-slate-600"
+                    className="w-full px-3 py-2 rounded bg-[#fefae0] border border-[#d4a373]"
                   />
                 </div>
                 <div className="flex gap-2">
                   <button
                     type="submit"
-                    className="px-4 py-2 rounded bg-sky-500 text-slate-900 font-semibold"
+                    className="px-4 py-2 rounded bg-[#ccd5ae] text-gray-800 font-semibold hover:bg-[#d4a373] transition"
                   >
                     Publish
                   </button>
                   <button
                     type="button"
                     onClick={handleCancelNewPost}
-                    className="px-4 py-2 rounded border border-slate-600"
+                    className="px-4 py-2 rounded border border-[#d4a373] hover:bg-[#d4a373] hover:text-white transition"
                   >
                     Cancel
                   </button>
@@ -323,11 +323,11 @@ export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
                   return (
                     <article
                       key={p.id}
-                      className="bg-gray-800 p-5 rounded-xl shadow-md hover:shadow-lg transition-all border border-gray-700 w-full max-w-4xl mx-auto"
+                      className="bg-[#faedcd] p-5 rounded-xl shadow-md hover:shadow-2xl hover:shadow-[#d4a373]/20 hover:border-[#d4a373] transition-all duration-300 border border-[#e9edc9] w-full max-w-4xl mx-auto transform hover:-translate-y-1"
                     >
                       <Link to={`/post/${p.id}`} className="block group">
                         <div className="flex items-start justify-between">
-                          <h3 className="text-2xl font-semibold mb-2 group-hover:text-sky-400">
+                          <h3 className="text-2xl font-semibold mb-2 group-hover:text-[#d4a373] transition-colors duration-300">
                             {p.title}
                           </h3>
                           {p.author === currentUser && (
@@ -336,16 +336,16 @@ export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
                                 e.preventDefault();
                                 handleDeletePost(p.id);
                               }}
-                              className="ml-4 text-xs text-red-400 hover:text-red-300"
+                              className="ml-4 text-xs text-red-600 hover:text-red-800 transition-colors"
                             >
                               Delete
                             </button>
                           )}
                         </div>
-                        <div className="text-sm text-slate-400 mb-3">
+                        <div className="text-sm text-gray-600 mb-3">
                           by{" "}
                           <span
-                            className="hover:underline cursor-pointer"
+                            className="hover:underline cursor-pointer transition-colors duration-200"
                             onClick={(e) => {
                               e.preventDefault();
                               handleViewProfile(p.author);
@@ -354,15 +354,15 @@ export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
                             {authorName}
                           </span>
                         </div>
-                        <p className="text-slate-200 leading-relaxed break-words">
+                        <p className="text-gray-700 leading-relaxed break-words">
                           {p.body.slice(0, 200)}
                           {p.body.length > 200 && "..."}
                         </p>
                       </Link>
-                      <div className="flex items-center justify-end pt-2 border-t border-gray-700 mt-3">
+                      <div className="flex items-center justify-end pt-2 border-t border-[#e9edc9] mt-3">
                         <Link
                           to={`/post/${p.id}`}
-                          className="flex items-center gap-2 text-sky-400 hover:text-sky-300 text-sm"
+                          className="flex items-center gap-2 text-[#d4a373] hover:text-[#b08a5d] text-sm transition-colors duration-200"
                         >
                           <MessageCircle size={16} />
                           Add Comment
@@ -373,7 +373,7 @@ export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
                 })
               ) : (
                 <div className="text-center py-12">
-                  <p className="text-xl text-slate-400">
+                  <p className="text-xl text-gray-600">
                     No posts yet from this user
                   </p>
                 </div>

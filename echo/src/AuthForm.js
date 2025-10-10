@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-    
 
 const STORAGE_KEY = 'echo-demo-users';
 
@@ -129,19 +128,27 @@ export default function AuthForm({ onAuthSuccess }) {
   }
 
   return (
-    <div className="max-w-md w-full bg-gray-800 p-6 rounded-lg shadow-lg">
-      <h1 className="text-2xl font-bold mb-4">{mode === 'signin' ? 'Sign In' : 'Create account'}</h1>
+    <div className="max-w-md w-full bg-[#faedcd] p-6 rounded-lg shadow-lg border border-[#d4a373]">
+      <h1 className="text-2xl font-bold mb-4 text-gray-800">{mode === 'signin' ? 'Sign In' : 'Create account'}</h1>
 
       <div className="flex gap-2 mb-4">
         <button
-          className={`flex-1 py-2 rounded ${mode === 'signin' ? 'bg-sky-400 text-slate-900 font-semibold' : 'bg-transparent border border-slate-600 text-white'}`}
+          className={`flex-1 py-2 rounded transition-colors ${
+            mode === 'signin' 
+              ? 'bg-[#d4a373] text-white font-semibold' 
+              : 'bg-[#e9edc9] text-gray-800 border border-[#d4a373] hover:bg-[#d4a373] hover:text-white'
+          }`}
           onClick={() => switchMode('signin')}
           aria-pressed={mode === 'signin'}
         >
           Log In
         </button>
         <button
-          className={`flex-1 py-2 rounded ${mode === 'signup' ? 'bg-sky-400 text-slate-900 font-semibold' : 'bg-transparent border border-slate-600 text-white'}`}
+          className={`flex-1 py-2 rounded transition-colors ${
+            mode === 'signup' 
+              ? 'bg-[#d4a373] text-white font-semibold' 
+              : 'bg-[#e9edc9] text-gray-800 border border-[#d4a373] hover:bg-[#d4a373] hover:text-white'
+          }`}
           onClick={() => switchMode('signup')}
           aria-pressed={mode === 'signup'}
         >
@@ -152,9 +159,9 @@ export default function AuthForm({ onAuthSuccess }) {
       <form className="space-y-3" onSubmit={mode === 'signin' ? handleSignin : handleSignup}>
         {mode === 'signin' ? (
           <div>
-            <label className="block text-sm mb-1">Email or Username</label>
+            <label className="block text-sm mb-1 text-gray-700">Email or Username</label>
             <input
-              className="w-full px-3 py-2 rounded bg-slate-700 border border-slate-600"
+              className="w-full px-3 py-2 rounded bg-[#fefae0] border border-[#d4a373] text-gray-800 placeholder-gray-500"
               type="text"
               value={emailOrUsername}
               onChange={(e) => setEmailOrUsername(e.target.value)}
@@ -165,9 +172,9 @@ export default function AuthForm({ onAuthSuccess }) {
         ) : (
           <>
             <div>
-              <label className="block text-sm mb-1">Email</label>
+              <label className="block text-sm mb-1 text-gray-700">Email</label>
               <input
-                className="w-full px-3 py-2 rounded bg-slate-700 border border-slate-600"
+                className="w-full px-3 py-2 rounded bg-[#fefae0] border border-[#d4a373] text-gray-800 placeholder-gray-500"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -176,9 +183,9 @@ export default function AuthForm({ onAuthSuccess }) {
               />
             </div>
             <div>
-              <label className="block text-sm mb-1">Username</label>
+              <label className="block text-sm mb-1 text-gray-700">Username</label>
               <input
-                className="w-full px-3 py-2 rounded bg-slate-700 border border-slate-600"
+                className="w-full px-3 py-2 rounded bg-[#fefae0] border border-[#d4a373] text-gray-800 placeholder-gray-500"
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
@@ -190,9 +197,9 @@ export default function AuthForm({ onAuthSuccess }) {
         )}
 
         <div>
-          <label className="block text-sm mb-1">Password</label>
+          <label className="block text-sm mb-1 text-gray-700">Password</label>
           <input
-            className="w-full px-3 py-2 rounded bg-slate-700 border border-slate-600"
+            className="w-full px-3 py-2 rounded bg-[#fefae0] border border-[#d4a373] text-gray-800 placeholder-gray-500"
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -203,9 +210,9 @@ export default function AuthForm({ onAuthSuccess }) {
 
         {mode === 'signup' && (
           <div>
-            <label className="block text-sm mb-1">Confirm Password</label>
+            <label className="block text-sm mb-1 text-gray-700">Confirm Password</label>
             <input
-              className="w-full px-3 py-2 rounded bg-slate-700 border border-slate-600"
+              className="w-full px-3 py-2 rounded bg-[#fefae0] border border-[#d4a373] text-gray-800 placeholder-gray-500"
               type="password"
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
@@ -216,14 +223,23 @@ export default function AuthForm({ onAuthSuccess }) {
         )}
 
         <div>
-          <button type="submit" className="w-full py-2 rounded bg-sky-500 text-slate-900 font-semibold">
+          <button 
+            type="submit" 
+            className="w-full py-2 rounded bg-[#ccd5ae] text-gray-800 font-semibold hover:bg-[#d4a373] hover:text-white transition-colors"
+          >
             {mode === 'signin' ? 'Sign In' : 'Create account'}
           </button>
         </div>
       </form>
 
       {message && (
-        <div className={`mt-3 p-2 rounded ${message.type === 'error' ? 'bg-red-600 text-white' : 'bg-emerald-600 text-white'}`}>
+        <div className={`mt-3 p-2 rounded ${
+          message.type === 'error' 
+            ? 'bg-red-200 text-red-800 border border-red-300' 
+            : message.type === 'success'
+            ? 'bg-green-200 text-green-800 border border-green-300'
+            : 'bg-blue-200 text-blue-800 border border-blue-300'
+        }`}>
           {message.text}
         </div>
       )}
@@ -236,7 +252,7 @@ export default function AuthForm({ onAuthSuccess }) {
             console.log("Google Sign-In clicked");
             setMessage({ type: 'info', text: 'Google Sign-In clicked (belum terhubung ke backend)' });
           }}
-          className="w-full py-2 rounded bg-white text-slate-900 font-semibold flex items-center justify-center gap-2 hover:bg-gray-100 transition"
+          className="w-full py-2 rounded bg-white text-gray-800 font-semibold flex items-center justify-center gap-2 hover:bg-gray-100 transition border border-gray-300"
         >
           <img
             src="https://developers.google.com/identity/images/g-logo.png"
@@ -247,7 +263,7 @@ export default function AuthForm({ onAuthSuccess }) {
         </button>
       </div>
 
-      <div className="mt-3 text-sm text-slate-300">
+      <div className="mt-3 text-sm text-gray-600">
         <strong>Demo:</strong> Accounts are stored locally in your browser for this demo.
       </div>
     </div>

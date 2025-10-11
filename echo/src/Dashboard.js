@@ -1,24 +1,15 @@
 import { useState, useEffect } from "react";
 import { User, MessageCircle } from "lucide-react";
 import { Link } from "react-router-dom";
+import axios from "axios";
 
-const POSTS_KEY = "echo-demo-posts";
+// Configure axios defaults
+const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+axios.defaults.baseURL = API_BASE_URL;
+axios.defaults.withCredentials = true; // For httpOnly cookies
+
+// Remove localStorage functions for posts (keep users for local profile data)
 const USERS_KEY = "echo-demo-users";
-const COMMENTS_KEY = "echo-demo-comments";
-
-function loadPosts() {
-  try {
-    const raw = localStorage.getItem(POSTS_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch (e) {
-    console.error("Failed to load posts:", e);
-    return null;
-  }
-}
-
-function savePosts(posts) {
-  localStorage.setItem(POSTS_KEY, JSON.stringify(posts));
-}
 
 function loadUsers() {
   try {
@@ -35,6 +26,8 @@ function saveUsers(users) {
 
 export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
   const [posts, setPosts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [showNewPost, setShowNewPost] = useState(false);
   const [filter, setFilter] = useState("all");
   const [newTitle, setNewTitle] = useState("");
@@ -44,35 +37,39 @@ export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
   const [editUsername, setEditUsername] = useState("");
   const [editBio, setEditBio] = useState("");
 
-  useEffect(() => {
-    let data = loadPosts();
-    if (!data) {
-      data = [
-        {
-          id: 1,
-          author: "alice@example.com",
-          title: "Hello world",
-          body: "This is my first post on Echo.",
-        },
-        {
-          id: 2,
-          author: "bob@example.com",
-          title: "React tips",
-          body: "Here are some small React tips and tricks.",
-        },
-      ];
-      savePosts(data);
+  // Fetch posts from backend
+  const fetchPosts = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const response = await axios.get('/posts');
+      
+      if (response.data.success) {
+        // Transform backend data to match frontend format
+        const transformedPosts = response.data.data.map(post => ({
+          id: post.shortId, // Use shortId as ID
+          author: post.author.email || post.author.username,
+          username: post.author.displayName || post.author.username,
+          title: post.title,
+          body: post.content,
+          createdAt: post.createdAt,
+          authorData: post.author // Keep full author data
+        }));
+        setPosts(transformedPosts);
+      } else {
+        setError('Failed to load posts');
+      }
+    } catch (err) {
+      console.error('Error fetching posts:', err);
+      setError('Failed to connect to server');
+    } finally {
+      setLoading(false);
     }
-    setPosts(data);
-  }, []);
+  };
 
+  // Load posts on component mount
   useEffect(() => {
-    const onStorage = () => {
-      const updated = loadPosts();
-      if (updated) setPosts(updated);
-    };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
+    fetchPosts();
   }, []);
 
   const usersMap = loadUsers();
@@ -92,30 +89,38 @@ export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
     setNewBody("");
   }
 
-  function handleSubmitNewPost(e) {
+  async function handleSubmitNewPost(e) {
     e.preventDefault();
-    const nextId =
-      posts && posts.length ? Math.max(...posts.map((x) => x.id)) + 1 : 1;
-    const users = loadUsers();
-    const username =
-      users[currentUser] && users[currentUser].username
-        ? users[currentUser].username
-        : undefined;
-    const post = {
-      id: nextId,
-      author: currentUser,
-      username,
-      body: newBody || "",
-      title: newTitle || "Untitled",
-    };
-    const next = [post, ...(posts || [])];
-    setPosts(next);
-    savePosts(next);
-    setShowNewPost(false);
-    setNewTitle("");
-    setNewBody("");
-    setFilter("profile-posts");
-    setProfileUser(currentUser);
+    
+    if (!currentUser) {
+      onRequireAuth();
+      return;
+    }
+
+    try {
+      const postData = {
+        title: newTitle || "Untitled",
+        content: newBody || "",
+        tags: [] // Add tags if needed
+      };
+
+      const response = await axios.post('/posts', postData);
+      
+      if (response.data.success) {
+        // Refresh posts after creating new one
+        await fetchPosts();
+        setShowNewPost(false);
+        setNewTitle("");
+        setNewBody("");
+        setFilter("profile-posts");
+        setProfileUser(currentUser);
+      } else {
+        alert('Failed to create post: ' + response.data.message);
+      }
+    } catch (error) {
+      console.error('Error creating post:', error);
+      alert('Failed to create post. Please try again.');
+    }
   }
 
   function handleViewProfile(email) {
@@ -123,15 +128,27 @@ export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
     setFilter("profile-posts");
   }
 
-  function handleDeletePost(id) {
+  async function handleDeletePost(postId) {
     if (!currentUser) {
       onRequireAuth();
       return;
     }
+    
     if (!window.confirm("Are you sure you want to delete this post?")) return;
-    const next = (posts || []).filter((p) => p.id !== id);
-    setPosts(next);
-    savePosts(next);
+    
+    try {
+      const response = await axios.delete(`/posts/${postId}`);
+      
+      if (response.data.success) {
+        // Refresh posts after deletion
+        await fetchPosts();
+      } else {
+        alert('Failed to delete post: ' + response.data.message);
+      }
+    } catch (error) {
+      console.error('Error deleting post:', error);
+      alert('Failed to delete post. Please try again.');
+    }
   }
 
   function handleSaveProfile(e) {
@@ -149,8 +166,37 @@ export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
     filter === "all"
       ? posts
       : filter.startsWith("profile")
-      ? posts.filter((p) => p.author === profileUser)
+      ? posts.filter((p) => p.author === profileUser || p.authorData?.email === profileUser)
       : [];
+
+  // Loading state
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#fefae0] flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#d4a373] mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading posts...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <div className="min-h-screen bg-[#fefae0] flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-red-600 mb-4">{error}</p>
+          <button 
+            onClick={fetchPosts}
+            className="px-4 py-2 bg-[#d4a373] text-white rounded hover:bg-[#b08a5d] transition"
+          >
+            Try Again
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#fefae0] text-gray-800 flex">
@@ -158,11 +204,17 @@ export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
       <aside className="w-72 bg-[#e9edc9] border-r border-[#d4a373] flex flex-col justify-between py-6 px-6 sticky top-0 h-screen shadow-lg">
         <div>
           <div className="text-sm text-gray-600 mb-4">
-            Signed in as
-            <br />
-            <strong className="block mt-1 text-gray-800 truncate">
-              {currentUser || "Guest"}
-            </strong>
+            {currentUser ? (
+              <>
+                Signed in as
+                <br />
+                <strong className="block mt-1 text-gray-800 truncate">
+                  {currentUser}
+                </strong>
+              </>
+            ) : (
+              <span className="text-gray-500">Browsing as guest</span>
+            )}
           </div>
 
           <nav className="flex flex-col gap-3">
@@ -186,17 +238,19 @@ export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
             >
               New Post
             </button>
+            {currentUser && (
+              <button
+                onClick={() => handleViewProfile(currentUser)}
+                className="px-4 py-2 bg-[#ccd5ae] rounded hover:bg-[#d4a373] hover:text-white transition"
+              >
+                Profile
+              </button>
+            )}
             <button
-              onClick={() => {
-                if (!currentUser) {
-                  onRequireAuth();
-                  return;
-                }
-                handleViewProfile(currentUser);
-              }}
-              className="px-4 py-2 bg-[#ccd5ae] rounded hover:bg-[#d4a373] hover:text-white transition"
+              onClick={fetchPosts}
+              className="text-left px-3 py-2 rounded-lg bg-[#ccd5ae] hover:bg-[#d4a373] hover:text-white transition text-sm"
             >
-              Profile
+              Refresh Posts
             </button>
           </nav>
         </div>
@@ -283,15 +337,17 @@ export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
                     value={newTitle}
                     onChange={(e) => setNewTitle(e.target.value)}
                     className="w-full px-3 py-2 rounded bg-[#fefae0] border border-[#d4a373]"
+                    required
                   />
                 </div>
                 <div>
-                  <label className="block text-sm mb-1">Body</label>
+                  <label className="block text-sm mb-1">Content</label>
                   <textarea
                     value={newBody}
                     onChange={(e) => setNewBody(e.target.value)}
                     rows={4}
                     className="w-full px-3 py-2 rounded bg-[#fefae0] border border-[#d4a373]"
+                    required
                   />
                 </div>
                 <div className="flex gap-2">
@@ -318,8 +374,9 @@ export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
             <div className="grid grid-cols-1 gap-8">
               {displayed.length > 0 ? (
                 displayed.map((p) => {
-                  const authorName =
-                    usersMap[p.author]?.username || p.username || p.author;
+                  const authorName = p.username || p.authorData?.displayName || p.authorData?.username || p.author;
+                  const canDelete = currentUser && (p.author === currentUser || p.authorData?.email === currentUser);
+                  
                   return (
                     <article
                       key={p.id}
@@ -330,7 +387,7 @@ export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
                           <h3 className="text-2xl font-semibold mb-2 group-hover:text-[#d4a373] transition-colors duration-300">
                             {p.title}
                           </h3>
-                          {p.author === currentUser && (
+                          {canDelete && (
                             <button
                               onClick={(e) => {
                                 e.preventDefault();
@@ -353,6 +410,11 @@ export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
                           >
                             {authorName}
                           </span>
+                          {p.createdAt && (
+                            <span className="ml-2 text-gray-500">
+                              • {new Date(p.createdAt).toLocaleDateString()}
+                            </span>
+                          )}
                         </div>
                         <p className="text-gray-700 leading-relaxed break-words">
                           {p.body.slice(0, 200)}
@@ -365,7 +427,7 @@ export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
                           className="flex items-center gap-2 text-[#d4a373] hover:text-[#b08a5d] text-sm transition-colors duration-200"
                         >
                           <MessageCircle size={16} />
-                          Add Comment
+                          View Comments
                         </Link>
                       </div>
                     </article>
@@ -374,8 +436,13 @@ export default function Dashboard({ currentUser, onSignOut, onRequireAuth }) {
               ) : (
                 <div className="text-center py-12">
                   <p className="text-xl text-gray-600">
-                    No posts yet from this user
+                    {filter === "all" ? "No posts available" : "No posts yet from this user"}
                   </p>
+                  {filter === "all" && !currentUser && (
+                    <p className="text-gray-500 mt-2">
+                      Posts from registered users will appear here
+                    </p>
+                  )}
                 </div>
               )}
             </div>
